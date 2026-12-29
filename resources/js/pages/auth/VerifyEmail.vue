@@ -1,0 +1,52 @@
+<script setup lang="ts">
+import { Form, Head, setLayoutProps } from '@inertiajs/vue3';
+import TextLink from '@/components/TextLink.vue';
+import { Button } from '@/components/ui/button';
+import ThinkingOrb from '@/components/ThinkingOrb.vue';
+import { useTranslation } from '@/composables/useTranslation';
+import { logout } from '@/routes';
+import { send } from '@/routes/verification';
+
+defineProps<{
+    status?: string;
+}>();
+
+const { t } = useTranslation();
+
+setLayoutProps({
+    title: t('Email verification'),
+    description: t(
+        'Please verify your email address by clicking on the link we just emailed to you.',
+    ),
+});
+</script>
+
+<template>
+    <Head :title="t('Email verification')" />
+
+    <div
+        v-if="status === 'verification-link-sent'"
+        class="mb-4 text-center text-sm font-medium text-green-600"
+    >
+        {{
+            t(
+                'A new verification link has been sent to the email address you provided during registration.',
+            )
+        }}
+    </div>
+
+    <Form
+        v-bind="send.form()"
+        class="space-y-6 text-center"
+        v-slot="{ processing }"
+    >
+        <Button :disabled="processing" variant="secondary">
+            <ThinkingOrb v-if="processing" />
+            {{ t('Resend verification email') }}
+        </Button>
+
+        <TextLink :href="logout()" as="button" class="mx-auto block text-sm">
+            {{ t('Log out') }}
+        </TextLink>
+    </Form>
+</template>
